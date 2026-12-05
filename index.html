@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoadRunner Results Visualizer</title>
+<style>
+:root{--ink:#24352e;--muted:#6d786f;--paper:#f4f3ec;--panel:#fffefa;--line:#e4e1d5;--green:#286c58;--red:#a34237;--gold:#a87521;--shadow:0 12px 32px #26382c0b}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 "Segoe UI",Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1480px;margin:auto;padding:26px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.brand{display:flex;gap:14px;align-items:center}.logo{width:44px;height:44px;border-radius:13px;background:var(--green);color:white;display:grid;place-items:center;font-size:23px}
+h1,h2,h3,p{margin-top:0}h1{font:500 27px/1.15 Georgia,serif;margin:0}h2{font:500 21px Georgia,serif;margin-bottom:4px}h3{font-size:14px;margin-bottom:12px}
+.subtitle,.muted{color:var(--muted)}.subtitle{font-size:13px;margin:5px 0 0}.local-pill{border:1px solid #cbd9ce;border-radius:999px;color:#35674f;background:#edf4ed;padding:7px 12px;font-size:12px}
+.layout{display:grid;grid-template-columns:310px minmax(0,1fr);gap:20px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.sidebar{padding:18px;position:sticky;top:18px}.section-title{font:500 18px Georgia,serif;margin-bottom:4px}.hint{font-size:12px;color:var(--muted);margin:0 0 14px}
+.drop{display:block;border:1px dashed #9aab9e;border-radius:11px;padding:17px 12px;background:#f8faf5;text-align:center;cursor:pointer}.drop:hover{border-color:var(--green);background:#f1f7f0}.drop strong{display:block;margin:4px 0}.drop input{max-width:100%;font-size:12px}
+.field{display:grid;gap:5px;margin:12px 0}.field label,.mapping label{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.02em}.field input,.field select,.mapping select,.toolbar input,.toolbar select{width:100%;border:1px solid var(--line);background:white;border-radius:8px;padding:9px;color:var(--ink)}
+.primary{width:100%;border:0;border-radius:8px;background:var(--green);color:white;font-weight:650;padding:10px 12px;margin-top:8px}.primary:disabled{opacity:.55;cursor:not-allowed}
+.status{font-size:12px;color:var(--muted);min-height:20px;margin-top:9px}.progress{height:5px;background:#eeeee7;border-radius:9px;overflow:hidden}.progress span{height:100%;width:0;display:block;background:var(--green);transition:width .15s}
+.file-map{margin-top:10px;border:1px solid var(--line);border-radius:9px;padding:9px}.file-map summary{cursor:pointer;font-size:12px;font-weight:650;overflow-wrap:anywhere}.mapping{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}.mapping label{display:grid;gap:4px}.mapping select{padding:6px;font-size:11px}
+.local-note{font-size:11px;color:var(--muted);border-top:1px solid var(--line);margin-top:16px;padding-top:12px}.main{min-width:0}.welcome{padding:36px;text-align:center}.welcome p{max-width:570px;margin:8px auto;color:var(--muted)}
+.nav{display:flex;gap:6px;padding:7px;margin-bottom:16px;overflow:auto}.nav button{white-space:nowrap;border:0;border-radius:8px;background:transparent;color:var(--muted);padding:9px 13px}.nav button.active{background:#e8efe7;color:var(--green);font-weight:650}
+.view{display:none}.view.active{display:block}.view-panel{padding:20px;margin-bottom:16px}.view-heading{display:flex;justify-content:space-between;gap:12px;align-items:start;margin-bottom:17px}.view-heading p{font-size:12px;color:var(--muted);margin:4px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px;margin-bottom:16px}.kpi{padding:15px;border:1px solid var(--line);border-radius:11px;background:var(--panel)}.kpi span{display:block;color:var(--muted);font-size:11px}.kpi strong{display:block;font:500 23px Georgia,serif;margin-top:5px}.kpi small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px;align-items:start}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:9px}
+.health-layout{display:flex;align-items:center;gap:16px}.health-chart{width:140px;height:140px;flex:0 0 140px}.legend{display:grid;gap:8px;font-size:12px}.legend span{display:flex;align-items:center;gap:7px}.swatch{width:10px;height:10px;border-radius:3px;display:inline-block}.business-copy{font-size:12px;color:var(--muted);margin:8px 0 0}
+table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #efede5}th{position:sticky;top:0;background:#f7f6f0;color:#637067;font-size:10px;text-transform:uppercase;letter-spacing:.04em;cursor:pointer}tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#faf9f4}.pill{display:inline-block;padding:3px 7px;border-radius:99px;font-size:10px;font-weight:700}.pass{background:#e8f3e8;color:#296349}.fail{background:#f8e9e5;color:#963c31}.neutral{background:#efeee8;color:#6b6d64}
+.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:12px 0}.toolbar>*{max-width:250px}.toolbar input{flex:1;min-width:170px}.toolbar select{width:auto;min-width:145px}
+.chart{width:100%;height:280px;display:block}.chart.short{height:230px}.chart-note{font-size:11px;color:var(--muted);margin-top:6px}.warning{padding:10px 12px;border-radius:8px;background:#fff5e3;color:#705116;font-size:12px;margin:8px 0}.good{padding:10px 12px;border-radius:8px;background:#edf5ed;color:#315d45;font-size:12px;margin:8px 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.secondary{border:1px solid var(--line);background:white;color:var(--ink);border-radius:8px;padding:8px 11px}.secondary:hover{border-color:#9bb2a0}
+.empty{color:var(--muted);font-size:12px;padding:18px;text-align:center}.quality-list{padding-left:18px;color:#6c5a35;font-size:12px}.compare-controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.compare-controls label{font-size:11px;color:var(--muted);display:grid;gap:4px}.compare-controls select{min-width:175px;padding:8px;border:1px solid var(--line);border-radius:8px;background:white}
+.footer{text-align:center;color:#8a9088;font-size:11px;padding:18px}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.sidebar{position:static}.kpis{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:620px){.shell{padding:14px}.grid2{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}header{align-items:flex-start}.local-pill{display:none}.view-panel{padding:14px}}
+@media print{body{background:white}.sidebar,.nav,.actions,.toolbar,.footer{display:none!important}.layout{display:block}.panel,.kpi{box-shadow:none}.view{display:block!important;break-inside:avoid}.chart{height:220px}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="brand"><div class="logo">↗</div><div><h1>LoadRunner Results</h1><p class="subtitle">A local, offline performance dashboard</p></div></div>
+    <div class="local-pill">● Local only · Files stay in this browser</div>
+  </header>
+  <div class="layout">
+    <aside class="panel sidebar">
+      <div class="section-title">Import a test run</div>
+      <p class="hint">Choose one or more Analysis CSV exports for the same run.</p>
+      <label class="drop"><input id="files" type="file" accept=".csv,text/csv" multiple><strong>Choose CSV files</strong><span class="muted" style="font-size:11px">No server or installation required</span></label>
+      <div id="fileMaps"></div>
+      <div class="field"><label for="runName">RUN NAME</label><input id="runName" value="Current run" maxlength="80"></div>
+      <button id="analyze" class="primary" disabled>Analyze selected files</button>
+      <div id="progress" class="progress" hidden><span></span></div>
+      <div id="status" class="status">Select CSV files to begin.</div>
+      <div class="field"><label for="activeRun">VIEW RUN</label><select id="activeRun" disabled><option>No analyzed runs</option></select></div>
+      <div class="local-note">CSV data is processed locally using the browser's streaming APIs. Uploads are limited to 256 MB per run. Keep this tab open while analyzing.</div>
+    </aside>
+    <main class="main">
+      <section id="welcome" class="panel welcome">
+        <h2>Your results, without the spreadsheet hunt.</h2>
+        <p>Stream CSV exports directly from your computer. Review transaction percentiles, SLA status, errors, load trends, and run comparisons without sending data anywhere.</p>
+        <p class="muted">Use the file picker to start. Column names are detected automatically and can be changed before analysis.</p>
+      </section>
+      <div id="dashboard" hidden>
+        <nav class="panel nav" aria-label="Dashboard views">
+          <button class="active" data-view="overview">Overview</button><button data-view="transactions">Transactions</button><button data-view="load">Load &amp; performance</button><button data-view="compare">Compare runs</button><button data-view="exports">Exports</button>
+        </nav>
+        <section id="view-overview" class="view active">
+          <div class="kpis" id="kpis"></div>
+          <div class="grid2">
+            <article class="panel view-panel"><h3>Customer outcomes</h3><div class="health-layout"><canvas id="healthChart" class="health-chart" role="img" aria-label="Completed versus failed transaction attempts"></canvas><div id="healthLegend" class="legend"></div></div><p id="healthNarrative" class="business-copy"></p></article>
+            <article class="panel view-panel"><h3>Customer wait vs. target</h3><p class="business-copy">The bar shows the time within which 95 out of 100 actions finish. Green is within target; red is over. The gold marker is the target.</p><canvas id="targetChart" class="chart short" role="img" aria-label="Transaction response times compared with targets"></canvas><p id="targetNarrative" class="business-copy"></p></article>
+          </div>
+          <div class="grid2">
+            <article class="panel view-panel"><h3>Slowest transactions · P95</h3><div id="slowTable"></div></article>
+            <article class="panel view-panel"><h3>Top error contributors</h3><div id="errorTable"></div></article>
+          </div>
+          <article class="panel view-panel" style="margin-top:15px"><h3>Data quality</h3><div id="quality"></div></article>
+        </section>
+        <section id="view-transactions" class="view">
+          <article class="panel view-panel">
+            <div class="view-heading"><div><h2>Transaction analysis</h2><p>Statistics use every raw numeric response-time sample.</p></div></div>
+            <div class="toolbar"><input id="txFilter" placeholder="Filter transaction name"><select id="slaFilter"><option value="">All SLA results</option><option>Pass</option><option>Fail</option><option>Not configured</option></select></div>
+            <div id="txTable" class="table-wrap"></div>
+            <div class="toolbar"><label for="distribution">Distribution:</label><select id="distribution"></select></div>
+            <canvas id="histogram" class="chart short"></canvas>
+          </article>
+        </section>
+        <section id="view-load" class="view">
+          <article class="panel view-panel">
+            <div class="view-heading"><div><h2>Load vs. performance</h2><p>One-second buckets; display sampling does not change transaction statistics.</p></div></div>
+            <div class="toolbar"><select id="loadMetric"><option value="users">Running vUsers</option><option value="tps">Hits per second</option><option value="throughput">Throughput (KB/s)</option></select></div>
+            <canvas id="timeline" class="chart"></canvas><div id="loadNotes" class="chart-note"></div>
+            <div id="anomalyTable" style="margin-top:18px"></div>
+          </article>
+        </section>
+        <section id="view-compare" class="view">
+          <article class="panel view-panel"><div class="view-heading"><div><h2>Run comparison</h2><p>Compare raw-sample P90/P95 by transaction.</p></div></div>
+            <div class="compare-controls"><label>Baseline<select id="baseline"></select></label><label>Current<select id="current"></select></label><label>Regression tolerance (%)<input id="tolerance" type="number" min="0" value="10" style="padding:8px;border:1px solid var(--line);border-radius:8px"></label></div>
+            <div id="compareTable" class="table-wrap"></div>
+          </article>
+        </section>
+        <section id="view-exports" class="view">
+          <article class="panel view-panel"><div class="view-heading"><div><h2>Export &amp; reconciliation</h2><p>Save a report or the calculated data to your computer.</p></div></div>
+            <div class="actions"><button id="htmlExport" class="secondary">Download HTML summary</button><button id="csvExport" class="secondary">Download transaction CSV</button><button id="timelineExport" class="secondary">Download timeline CSV</button><button id="excelExport" class="secondary">Download Excel workbook</button><button id="print" class="secondary">Print / Save PDF</button></div>
+            <div id="reconcile" style="margin-top:18px"></div>
+          </article>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div class="footer">LoadRunner Results Visualizer · Offline HTML dashboard</div>
+</div>
+<script>
+"use strict";
+const ROLES=[
+  ["elapsed","Elapsed time",["elapsed_sec","elapsed_seconds","elapsed_time","elapsed"]],
+  ["time","Wall-clock timestamp",["event_time","timestamp","datetime","date_time"]],
+  ["transaction","Transaction name",["transaction_name","transaction","trans_name"]],
+  ["status","Transaction status",["transaction_status","status","transaction_result"]],
+  ["response","Response time",["response_time_sec","response_time","transaction_response_time","duration"]],
+  ["threshold","SLA threshold",["sla_threshold_sec","sla_threshold","threshold_sec"]],
+  ["sla","Exported SLA result",["sla_met","sla_result","sla_status"]],
+  ["users","Running vUsers",["running_vusers","running_users","vusers"]],
+  ["tps","Hits per second",["hits_per_sec","hits_per_second","tps"]],
+  ["throughput","Throughput",["throughput_kbps","throughput","throughput_kb_s"]],
+  ["error","Error message",["error_message","error","failure_message"]]
+];
+const state={files:[],maps:[],runs:[],active:0,sort:{key:"P95",dir:-1}};
+const $=id=>document.getElementById(id);
+const norm=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=s=>{if(s==null||String(s).trim()==="")return null;const n=Number(String(s).trim());return Number.isFinite(n)?n:null};
+const fmt=(n,d=2)=>n==null||!Number.isFinite(n)?"—":Number(n).toLocaleString(undefined,{maximumFractionDigits:d,minimumFractionDigits:d});
+const aliases=(role,header)=>{const entry=ROLES.find(x=>x[0]===role);return norm(header)===norm(role)||entry[2].some(a=>norm(a)===norm(header));};
+function detectDelimiter(text){const line=(text.split(/\r?\n/,1)[0]||"");let best=",",score=-1;for(const d of [",",";","\t","|"]){let q=false,n=0;for(const c of line){if(c==='"')q=!q;else if(c===d&&!q)n++;}if(n>score){best=d;score=n;}}return best;}
+function parseRecord(line,delimiter){const out=[];let field="",quoted=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'){if(quoted&&line[i+1]==='"'){field+='"';i++;}else quoted=!quoted;}else if(c===delimiter&&!quoted){out.push(field);field="";}else field+=c;}out.push(field);return out;}
+async function inspectFile(file){
+  const text=await file.slice(0,65536).text(),delimiter=detectDelimiter(text),header=parseRecord(text.split(/\r?\n/,1)[0]||"",delimiter).map(s=>s.replace(/^\uFEFF/,"").trim());
+  const mapping={columns:{},elapsedUnit:"seconds",responseUnit:"seconds",throughputUnit:"kilobytes_per_second"};
+  for(const [role] of ROLES){const found=header.find(h=>aliases(role,h));mapping.columns[role]=found||"";}
+  const response=mapping.columns.response||"",elapsed=mapping.columns.elapsed||"",flow=mapping.columns.throughput||"";
+  if(/(?:^|_)(ms|msec|milliseconds)$/i.test(response))mapping.responseUnit="milliseconds";
+  if(/(?:^|_)(ms|msec|milliseconds)$/i.test(elapsed))mapping.elapsedUnit="milliseconds";
+  if(/Mbps|Mb\/s|mbps|mb\/s/.test(flow)||/megabits/i.test(flow))mapping.throughputUnit="megabits_per_second";
+  else if(/Kbps|Kb\/s|kbps|kb\/s/.test(flow)||/kilobits/i.test(flow))mapping.throughputUnit="kilobits_per_second";
+  else if(/MBps|MB\/s/.test(flow)||/megabytes/i.test(flow))mapping.throughputUnit="megabytes_per_second";
+  else if(/KBps|KB\/s/.test(flow)||/kilobytes/i.test(flow))mapping.throughputUnit="kilobytes_per_second";
+  else if(/(?:^|_)bps|b\/s/i.test(flow)||/bytes/i.test(flow))mapping.throughputUnit="bytes_per_second";
+  return {file,header,delimiter,mapping};
+}
+function renderMappings(){
+  $("fileMaps").innerHTML=state.files.map((item,index)=>{
+    const options='<option value="">— Not mapped —</option>'+item.header.map(h=>`<option value="${esc(h)}">${esc(h)}</option>`).join("");
+    const controls=ROLES.map(([role,label])=>`<label>${label}<select data-file="${index}" data-role="${role}">${options}</select></label>`).join("");
+    return `<details class="file-map"><summary>${esc(item.file.name)} · ${item.header.length} columns</summary><div class="mapping">${controls}<label>Elapsed unit<select data-unit="elapsedUnit" data-file="${index}"><option>seconds</option><option>milliseconds</option><option>minutes</option><option>hours</option></select></label><label>Response unit<select data-unit="responseUnit" data-file="${index}"><option>seconds</option><option>milliseconds</option><option>minutes</option><option>hours</option></select></label><label>Throughput unit<select data-unit="throughputUnit" data-file="${index}"><option value="kilobytes_per_second">kilobytes/second</option><option value="megabytes_per_second">megabytes/second</option><option value="bytes_per_second">bytes/second</option><option value="kilobits_per_second">kilobits/second</option><option value="megabits_per_second">megabits/second</option><option value="bits_per_second">bits/second</option></select></label></div></details>`;
+  }).join("");
+  state.files.forEach((item,i)=>{
+    document.querySelectorAll(`[data-file="${i}"][data-role]`).forEach(select=>select.value=item.mapping.columns[select.dataset.role]||"");
+    document.querySelectorAll(`[data-file="${i}"][data-unit]`).forEach(select=>select.value=item.mapping[select.dataset.unit]);
+  });
+  $("analyze").disabled=!state.files.length;
+}
+function syncMappings(){
+  document.querySelectorAll("[data-file][data-role]").forEach(s=>state.files[Number(s.dataset.file)].mapping.columns[s.dataset.role]=s.value);
+  document.querySelectorAll("[data-file][data-unit]").forEach(s=>state.files[Number(s.dataset.file)].mapping[s.dataset.unit]=s.value);
+}
+async function* csvRows(file,delimiter){
+  const reader=file.stream().pipeThrough(new TextDecoderStream()).getReader();
+  let field="",row=[],quoted=false,pendingQuote=false,swallowLF=false;
+  try{
+    while(true){
+      const {value,done}=await reader.read();if(done)break;
+      for(let i=0;i<value.length;i++){
+        const c=value[i];if(swallowLF){swallowLF=false;if(c==="\n")continue;}
+        if(pendingQuote){if(c==='"'){field+='"';pendingQuote=false;continue;}quoted=false;pendingQuote=false;}
+        if(quoted){if(c==='"')pendingQuote=true;else field+=c;continue;}
+        if(c==='"'&&field===""){quoted=true;continue;}
+        if(c===delimiter){row.push(field);field="";continue;}
+        if(c==="\n"||c==="\r"){row.push(field);field="";if(row.some(v=>v!==""))yield row;row=[];if(c==="\r")swallowLF=true;continue;}
+        field+=c;
+      }
+    }
+  }finally{reader.releaseLock();}
+  if(pendingQuote)quoted=false;
+  if(field!==""||row.length){row.push(field);if(row.some(v=>v!==""))yield row;}
+}
+const timeFactor={seconds:1,milliseconds:.001,minutes:60,hours:3600};
+const rateFactor={kilobytes_per_second:1,megabytes_per_second:1000,bytes_per_second:.001,kilobits_per_second:.125,megabits_per_second:125,bits_per_second:.000125};
+function get(row,headers,mapping,role){const name=mapping.columns[role],index=name?headers.indexOf(name):-1;return index<0?"":row[index]??"";}
+function percentile(sorted,p){if(!sorted.length)return null;const index=(sorted.length-1)*p,lo=Math.floor(index),hi=Math.ceil(index);return sorted[lo]+(sorted[hi]-sorted[lo])*(index-lo);}
+function makeStats(run){
+  const rows=[];
+  for(const [name,item] of run.transactions){const a=item.samples;if(!a.length)continue;const sorted=a.toSorted((x,y)=>x-y),p50=percentile(sorted,.5),p90=percentile(sorted,.9),p95=percentile(sorted,.95),p99=percentile(sorted,.99),avg=a.reduce((s,n)=>s+n,0)/a.length,variance=a.length>1?a.reduce((s,n)=>s+(n-avg)**2,0)/(a.length-1):0;let min=Infinity,max=-Infinity;for(const value of a){if(value<min)min=value;if(value>max)max=value;}const threshold=item.thresholds.size===1?[...item.thresholds][0]:null;
+    rows.push({Transaction:name,Min:min,Avg:avg,Median:p50,"Std Dev":Math.sqrt(variance),P90:p90,P95:p95,P99:p99,Max:max,Count:a.length,Passed:item.passed,Failed:item.failed,"SLA Threshold (sec)":threshold,"Pass/Fail":threshold==null?"Not configured":p95<=threshold?"Pass":"Fail"});}
+  return rows.sort((a,b)=>b.P95-a.P95);
+}
+async function analyze(){
+  syncMappings();const name=$("runName").value.trim();if(!name){$("status").textContent="Enter a run name.";return;}
+  const total=state.files.reduce((n,x)=>n+x.file.size,0);if(total>256*1024*1024){$("status").textContent="Combined file size exceeds the 256 MB run limit.";return;}
+  const run={name,transactions:new Map(),timeline:new Map(),errors:new Map(),quality:[],total:0,failures:0,slaRecognized:0,slaMisses:0,slaMismatches:0,files:state.files.map(x=>x.file.name)};
+  $("analyze").disabled=true;$("progress").hidden=false;$("progress").firstElementChild.style.width="0%";
+  try{
+    for(let fileIndex=0;fileIndex<state.files.length;fileIndex++){
+      const item=state.files[fileIndex],mapping=item.mapping,headers=item.header,delimiter=item.delimiter;
+      let rowIndex=0,origin=null,invalidResponse=0,missingTime=0;
+      for await(const row of csvRows(item.file,delimiter)){
+        if(rowIndex++===0)continue;
+        const transaction=get(row,headers,mapping,"transaction").trim(),status=get(row,headers,mapping,"status").trim().toLowerCase(),message=get(row,headers,mapping,"error").trim(),isFail=["fail","failed","error","not passed","ko"].includes(status)||!!message;
+        const responseRaw=get(row,headers,mapping,"response"),rawResponse=num(responseRaw),response=rawResponse==null?null:rawResponse*timeFactor[mapping.responseUnit];
+        if(responseRaw!==""&&String(responseRaw).trim()!==""&&rawResponse==null)invalidResponse++;
+        const thresholdRaw=num(get(row,headers,mapping,"threshold")),threshold=thresholdRaw==null?null:thresholdRaw*timeFactor[mapping.responseUnit];
+        const sla=get(row,headers,mapping,"sla").trim().toLowerCase();
+        if(transaction){run.total++;if(isFail)run.failures++;if(sla){if(["yes","y","true","pass","passed","1","no","n","false","fail","failed","0"].includes(sla)){run.slaRecognized++;const no=["no","n","false","fail","failed","0"].includes(sla);if(no)run.slaMisses++;if(response!=null&&threshold!=null&&no!==(response>threshold))run.slaMismatches++;}}
+          if(response!=null){let t=run.transactions.get(transaction);if(!t){t={samples:[],passed:0,failed:0,thresholds:new Set()};run.transactions.set(transaction,t);}t.samples.push(response);if(isFail)t.failed++;else t.passed++;if(threshold!=null)t.thresholds.add(threshold);}}
+        if(message){const key=`${transaction||"Unknown"}\u0000${message}`;run.errors.set(key,(run.errors.get(key)||0)+1);}
+        let elapsedRaw=num(get(row,headers,mapping,"elapsed"));let elapsed=elapsedRaw==null?null:elapsedRaw*timeFactor[mapping.elapsedUnit];
+        if(elapsed==null){const value=get(row,headers,mapping,"time").trim(),date=value?Date.parse(value):NaN;if(Number.isFinite(date)){if(origin==null)origin=date;elapsed=(date-origin)/1000;}}
+        if(elapsed==null){if(transaction)missingTime++;continue;}
+        const bucket=Math.floor(elapsed),point=run.timeline.get(bucket)||{elapsed_sec:bucket,responseSum:0,responseCount:0,usersSum:0,usersCount:0,tpsSum:0,tpsCount:0,throughputSum:0,throughputCount:0};
+        if(response!=null){point.responseSum+=response;point.responseCount++;}
+        const metrics=[["users","usersSum","usersCount",1],["tps","tpsSum","tpsCount",1],["throughput","throughputSum","throughputCount",rateFactor[mapping.throughputUnit]]];
+        for(const [role,sum,count,factor] of metrics){const v=num(get(row,headers,mapping,role));if(v!=null){point[sum]+=v*factor;point[count]++;}}
+        run.timeline.set(bucket,point);
+        if(rowIndex%10000===0){const pct=Math.min(99,Math.round((fileIndex+(rowIndex/Math.max(1,item.file.size/80)))/state.files.length*100));$("progress").firstElementChild.style.width=`${pct}%`;}
+      }
+      if(invalidResponse)run.quality.push(`${item.file.name}: ${invalidResponse} response-time value(s) were invalid.`);
+      if(missingTime)run.quality.push(`${item.file.name}: ${missingTime} transaction row(s) had no usable time value.`);
+    }
+    run.stats=makeStats(run);run.timeline=[...run.timeline.values()].sort((a,b)=>a.elapsed_sec-b.elapsed_sec).map(p=>({...p,response_time:p.responseCount?p.responseSum/p.responseCount:null,users:p.usersCount?p.usersSum/p.usersCount:null,tps:p.tpsCount?p.tpsSum/p.tpsCount:null,throughput:p.throughputCount?p.throughputSum/p.throughputCount:null}));run.knee=findKnee(run.timeline);
+    if(!run.total)run.quality.push("No transaction rows were found; check the transaction column mapping.");
+    if(!run.timeline.length)run.quality.push("No usable time values were found; load timeline is unavailable.");
+    const sourcePass=run.slaRecognized?run.slaMisses?false:run.slaRecognized===run.total?true:null:null;
+    run.slaPass=sourcePass;run.quality.push(...(run.slaMismatches?[`${run.slaMismatches} row(s) differ between SLA_Met and direct threshold checks.`]:[]));
+    const duplicate=state.runs.findIndex(x=>x.name===name);if(duplicate>=0)state.runs.splice(duplicate,1);state.runs.push(run);state.active=state.runs.length-1;
+    renderRuns();$("status").textContent=`Analyzed ${run.total.toLocaleString()} transaction row(s) from ${state.files.length} file(s).`;$("welcome").hidden=true;$("dashboard").hidden=false;renderDashboard();
+  }catch(error){$("status").textContent=`Analysis failed: ${error.message}`;}finally{$("progress").hidden=true;$("analyze").disabled=!state.files.length;}
+}
+function pill(value){const cls=value==="Pass"?"pass":value==="Fail"?"fail":"neutral";return `<span class="pill ${cls}">${esc(value)}</span>`;}
+function table(rows,columns,sortable=false){if(!rows.length)return '<div class="empty">No data to display.</div>';const th=columns.map(c=>`<th ${sortable?`data-sort="${esc(c)}"`:""}>${esc(c)}</th>`).join("");const body=rows.map(r=>`<tr>${columns.map(c=>`<td>${c==="Pass/Fail"?pill(r[c]):typeof r[c]==="number"?fmt(r[c],c==="Count"||c==="Passed"||c==="Failed"?0:3):esc(r[c])}</td>`).join("")}</tr>`).join("");return `<table><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table>`;}
+function activeRun(){return state.runs[state.active]||null;}
+function renderRuns(){
+  const select=$("activeRun");select.innerHTML=state.runs.map((r,i)=>`<option value="${i}">${esc(r.name)}</option>`).join("");select.value=String(state.active);select.disabled=!state.runs.length;
+  const names=state.runs.map((r,i)=>`<option value="${i}">${esc(r.name)}</option>`).join("");$("baseline").innerHTML=names;$("current").innerHTML=names;if(state.runs.length>1){$("baseline").value="0";$("current").value=String(state.runs.length-1);}
+}
+function renderDashboard(){
+  const run=activeRun();if(!run)return;
+  const sla=run.slaPass===true?"Pass":run.slaPass===false?"Fail":"Not measured";
+  const maxUsers=maxOf(run.timeline.map(x=>x.users)),maxTps=maxOf(run.timeline.map(x=>x.tps));
+  $("kpis").innerHTML=[["Transactions",run.total.toLocaleString(),"All mapped transaction rows"],["Error rate",`${run.total?(run.failures/run.total*100).toFixed(2):"0.00"}%`,`${run.failures.toLocaleString()} failed`],["Peak vUsers",fmt(maxUsers,0),"Observed run peak"],["Peak TPS",fmt(maxTps,1),"Hits per second"],["Exported SLA",sla,`${run.slaMisses.toLocaleString()} source misses`]].map(([l,v,s])=>`<div class="kpi"><span>${l}</span><strong>${v}</strong><small>${s}</small></div>`).join("");
+  renderBusinessCharts(run);
+  $("slowTable").innerHTML=table(run.stats.slice(0,5),["Transaction","P95","P99","Max","Pass/Fail","Count"]);
+  const errors=[...run.errors.entries()].map(([key,count])=>{const [Transaction,Error]=key.split("\u0000");return{Transaction,Error,Count:count};}).sort((a,b)=>b.Count-a.Count).slice(0,5);
+  $("errorTable").innerHTML=table(errors,["Transaction","Error","Count"]);
+  $("quality").innerHTML=run.quality.length?`<ul class="quality-list">${run.quality.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<div class="good">No parsing or time-axis warnings were detected. Source SLA/threshold mismatches: ${run.slaMismatches}.</div>`;
+  renderTransactionTable();renderDistribution();renderLoad();renderCompare();
+  $("reconcile").innerHTML=`<div class="${run.slaMismatches?"warning":"good"}">Source SLA_Met misses: <b>${run.slaMisses.toLocaleString()}</b> · recognized flags: ${run.slaRecognized.toLocaleString()} · direct-threshold mismatches: ${run.slaMismatches.toLocaleString()}. For numeric reconciliation, upload the matching Analysis summary as another run and compare P90/P95.</div>`;
+}
+function renderBusinessCharts(run){
+  drawHealth(run);drawTargetChart(run);
+}
+function drawHealth(run){
+  const canvas=$("healthChart"),ctx=prepareCanvas(canvas);if(!ctx)return;
+  const {w,h}=canvas._size,cx=w/2,cy=h/2,r=Math.min(w,h)*.38,total=run.total,failed=run.failures,completed=Math.max(0,total-failed);
+  ctx.clearRect(0,0,w,h);
+  ctx.lineWidth=14;ctx.strokeStyle="#ecebe4";ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.stroke();
+  if(total){const end=-Math.PI/2+Math.PI*2*completed/total;ctx.strokeStyle="#4b8a69";ctx.beginPath();ctx.arc(cx,cy,r,-Math.PI/2,end);ctx.stroke();if(failed){ctx.strokeStyle="#c36b58";ctx.beginPath();ctx.arc(cx,cy,r,end,Math.PI*1.5);ctx.stroke();}}
+  ctx.textAlign="center";ctx.fillStyle="#24352e";ctx.font="600 23px Segoe UI";ctx.fillText(total?`${(completed/total*100).toFixed(1)}%`:"—",cx,cy+3);ctx.fillStyle="#6d786f";ctx.font="10px Segoe UI";ctx.fillText("completed",cx,cy+20);ctx.textAlign="left";
+  $("healthLegend").innerHTML=`<span><i class="swatch" style="background:#4b8a69"></i><b>${completed.toLocaleString()}</b> completed</span><span><i class="swatch" style="background:#c36b58"></i><b>${failed.toLocaleString()}</b> with errors</span><span><i class="swatch" style="background:#ecebe4"></i>${(total?failed/total*100:0).toFixed(2)}% error rate</span>`;
+  $("healthNarrative").textContent=total?`${completed.toLocaleString()} of ${total.toLocaleString()} customer actions completed without a recorded error.`:"No transaction rows were found.";
+}
+function drawTargetChart(run){
+  const canvas=$("targetChart"),items=run.stats.filter(r=>r["SLA Threshold (sec)"]!=null).sort((a,b)=>b.P95-a.P95).slice(0,7);
+  if(!items.length){canvas.style.height="230px";const ctx=prepareCanvas(canvas);ctx.clearRect(0,0,canvas._size.w,canvas._size.h);drawMessage(ctx,canvas._size.w,canvas._size.h,"Map a response-time target to see this comparison.");$("targetNarrative").textContent="";return;}
+  canvas.style.height=`${Math.max(230,items.length*34+48)}px`;const ctx=prepareCanvas(canvas),{w,h}=canvas._size;ctx.clearRect(0,0,w,h);
+  const labelW=Math.min(142,w*.38),valueW=52,left=labelW,right=valueW+10,top=15,rowH=(h-top-8)/items.length,barW=Math.max(30,w-left-right),scale=Math.max(0.001,...items.flatMap(r=>[r.P95,r["SLA Threshold (sec)"]]));
+  items.forEach((row,i)=>{const y=top+i*rowH+rowH*.33,bh=Math.min(14,rowH*.43),actual=row.P95,target=row["SLA Threshold (sec)"],actualW=barW*actual/scale,targetX=left+barW*target/scale;
+    ctx.fillStyle="#68746c";ctx.font="11px Segoe UI";ctx.textAlign="right";let label=row.Transaction;if(label.length>20)label=label.slice(0,19)+"…";ctx.fillText(label,left-9,y+bh);
+    ctx.fillStyle="#f0efe8";ctx.fillRect(left,y,barW,bh);ctx.fillStyle=actual<=target?"#4b8a69":"#c36b58";ctx.fillRect(left,y,actualW,bh);
+    ctx.strokeStyle="#a87521";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(targetX,y-4);ctx.lineTo(targetX,y+bh+4);ctx.stroke();
+    ctx.textAlign="left";ctx.fillStyle="#354139";ctx.font="10px Segoe UI";ctx.fillText(`${fmt(actual,1)}s`,left+barW+7,y+bh);
+  });ctx.textAlign="left";
+  const meeting=run.stats.filter(r=>r["SLA Threshold (sec)"]!=null&&r.P95<=r["SLA Threshold (sec)"]).length,measured=run.stats.filter(r=>r["SLA Threshold (sec)"]!=null).length;
+  $("targetNarrative").textContent=`${meeting} of ${measured} journeys meet their response-time target at P95. The gold marker is the target; bars extending past it need review.`;
+}
+function renderTransactionTable(){
+  const run=activeRun(),query=$("txFilter").value.trim().toLowerCase(),filter=$("slaFilter").value;
+  const rows=run.stats.filter(r=>(!query||r.Transaction.toLowerCase().includes(query))&&(!filter||r["Pass/Fail"]===filter)).sort((a,b)=>{const av=a[state.sort.key],bv=b[state.sort.key];return (typeof av==="string"?av.localeCompare(bv):av-bv)*state.sort.dir;});
+  $("txTable").innerHTML=table(rows,["Transaction","Min","Avg","Median","Std Dev","P90","P95","P99","Max","Pass/Fail","Count"],true);
+  $("distribution").innerHTML=run.stats.map(r=>`<option>${esc(r.Transaction)}</option>`).join("");
+}
+function renderDistribution(){const run=activeRun(),name=$("distribution").value,item=run.transactions.get(name);drawHistogram($("histogram"),item?.samples||[]);}
+function drawHistogram(canvas,values){
+  const ctx=prepareCanvas(canvas);if(!ctx)return;const {w,h}=canvas._size;ctx.clearRect(0,0,w,h);if(!values.length){drawMessage(ctx,w,h,"No response-time samples");return;}
+  let min=Infinity,max=-Infinity;for(const value of values){if(value<min)min=value;if(value>max)max=value;}const bins=Math.min(36,Math.max(8,Math.ceil(Math.sqrt(values.length)))),width=(max-min)||1,counts=Array(bins).fill(0);
+  values.forEach(v=>counts[Math.min(bins-1,Math.floor((v-min)/width*bins))]++);const pad={l:42,r:12,t:22,b:35},cw=w-pad.l-pad.r,ch=h-pad.t-pad.b,maxCount=Math.max(...counts,1);
+  axes(ctx,w,h,pad);ctx.fillStyle="#62907a";counts.forEach((n,i)=>{const bw=cw/bins*.78,bx=pad.l+i*cw/bins,by=pad.t+ch-n/maxCount*ch;ctx.fillRect(bx,by,bw,pad.t+ch-by);});ctx.fillStyle="#66736a";ctx.font="11px Segoe UI";ctx.fillText(`${fmt(min,2)} sec`,pad.l,h-9);ctx.fillText(`${fmt(max,2)} sec`,w-75,h-9);ctx.fillText("Sample count",8,15);
+}
+function renderLoad(){
+  const run=activeRun(),metric=$("loadMetric").value,canvas=$("timeline"),ctx=prepareCanvas(canvas);if(!ctx)return;const {w,h}=canvas._size;ctx.clearRect(0,0,w,h);
+  if(!run.timeline.length){drawMessage(ctx,w,h,"Map time and numeric metrics to display the load timeline.");$("loadNotes").textContent="";return;}
+  const key={users:"users",tps:"tps",throughput:"throughput"}[metric],series=run.timeline.filter(p=>p.response_time!=null||p[key]!=null),display=series.length>3000?series.filter((_,i)=>i%Math.ceil(series.length/3000)===0):series;
+  const pad={l:54,r:54,t:25,b:39},cw=w-pad.l-pad.r,ch=h-pad.t-pad.b,xMin=display[0].elapsed_sec,xMax=display.at(-1).elapsed_sec||xMin+1;
+  const yMax=Math.max(1,maxOf(display.map(p=>p.response_time))),y2Max=Math.max(1,maxOf(display.map(p=>p[key])));
+  axes(ctx,w,h,pad);ctx.font="10px Segoe UI";ctx.fillStyle="#a34237";ctx.fillText("Response time (sec)",pad.l,14);ctx.fillStyle="#286c58";ctx.fillText(metric==="users"?"Running vUsers":metric==="tps"?"Hits/sec":"Throughput KB/s",w-pad.r-112,14);
+  plotLine(ctx,display,p=>p.response_time,pad,cw,ch,xMin,xMax,yMax,"#a34237");plotLine(ctx,display,p=>p[key],pad,cw,ch,xMin,xMax,y2Max,"#286c58",true);
+  ctx.fillStyle="#6d786f";ctx.fillText(`${Math.round(xMin)} sec`,pad.l,h-10);ctx.fillText(`${Math.round(xMax)} sec`,w-pad.r-35,h-10);
+  const anomalies=findAnomalies(run.timeline);anomalies.forEach(p=>{const x=pad.l+(p.elapsed_sec-xMin)/(xMax-xMin||1)*cw,y=pad.t+ch-p.response_time/yMax*ch;ctx.fillStyle="#a87521";ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();});
+  $("loadNotes").textContent=`${run.timeline.length.toLocaleString()} one-second buckets · ${anomalies.length} rolling spike candidate(s) · ${run.knee?`estimated saturation knee near ${fmt(run.knee.users,0)} vUsers · `:""}chart display limited to 3,000 points.`;
+  $("anomalyTable").innerHTML=`<h3>Anomaly candidates</h3>${table(anomalies.slice(0,30),["elapsed_sec","response_time","score"])}`;
+}
+function findAnomalies(points){
+  const out=[],window=20,values=points.map(p=>p.response_time);
+  for(let i=window;i<points.length;i++){const prior=values.slice(i-window,i).filter(Number.isFinite);if(prior.length<3)continue;const mean=prior.reduce((a,b)=>a+b,0)/prior.length,std=Math.sqrt(prior.reduce((s,v)=>s+(v-mean)**2,0)/prior.length),delta=values[i]-mean,score=std?delta/std:delta>0?Infinity:0;if(score>=3)out.push({elapsed_sec:points[i].elapsed_sec,response_time:values[i],score});}
+  return out;
+}
+function findKnee(points){
+  const grouped=new Map();for(const p of points){if(!Number.isFinite(p.users)||!Number.isFinite(p.response_time))continue;const g=grouped.get(p.users)||{x:p.users,sum:0,n:0};g.sum+=p.response_time;g.n++;grouped.set(p.users,g);}
+  const a=[...grouped.values()].map(g=>({x:g.x,y:g.sum/g.n})).sort((x,y)=>x.x-y.x);if(a.length<6)return null;
+  const sx=[0],sy=[0],sxx=[0],sxy=[0],syy=[0];for(const p of a){sx.push(sx.at(-1)+p.x);sy.push(sy.at(-1)+p.y);sxx.push(sxx.at(-1)+p.x*p.x);sxy.push(sxy.at(-1)+p.x*p.y);syy.push(syy.at(-1)+p.y*p.y);}
+  const sse=(start,end)=>{const n=end-start,x=sx[end]-sx[start],y=sy[end]-sy[start],xx=sxx[end]-sxx[start],xy=sxy[end]-sxy[start],yy=syy[end]-syy[start],den=n*xx-x*x;if(n<2||Math.abs(den)<1e-10)return yy-y*y/Math.max(1,n);const m=(n*xy-x*y)/den,b=(y-m*x)/n;return Math.max(0,yy-b*y-m*xy);};
+  const base=sse(0,a.length);if(base<=1e-10)return null;let best=Infinity,split=0;for(let i=2;i<a.length-1;i++){const value=sse(0,i)+sse(i,a.length);if(value<best){best=value;split=i;}}
+  const improvement=(base-best)/base;return improvement>=.08?{users:a[split].x,response:a[split].y,improvement}:null;
+}
+function renderCompare(){
+  const baseline=state.runs[Number($("baseline").value)],current=state.runs[Number($("current").value)],tol=Math.max(0,num($("tolerance").value)||0);
+  if(!baseline||!current||baseline===current){$("compareTable").innerHTML='<div class="empty">Load two runs, then choose different baseline and current runs.</div>';return;}
+  const b=new Map(baseline.stats.map(r=>[r.Transaction,r])),c=new Map(current.stats.map(r=>[r.Transaction,r]));
+  const rows=[...new Set([...b.keys(),...c.keys()])].map(Transaction=>{const a=b.get(Transaction),n=c.get(Transaction),p90=a&&n&&a.P90?(n.P90-a.P90)/a.P90*100:null,p95=a&&n&&a.P95?(n.P95-a.P95)/a.P95*100:null;return{Transaction,"P90 baseline":a?.P90??null,"P90 current":n?.P90??null,"P90 Δ %":p90,"P95 baseline":a?.P95??null,"P95 current":n?.P95??null,"P95 Δ %":p95,Regression:p90>tol||p95>tol?"Yes":!a||!n?"Missing":"No"};}).sort((a,b)=>(b["P95 Δ %"]??-Infinity)-(a["P95 Δ %"]??-Infinity));
+  $("compareTable").innerHTML=table(rows,["Transaction","P90 baseline","P90 current","P90 Δ %","P95 baseline","P95 current","P95 Δ %","Regression"]);
+}
+function prepareCanvas(canvas){const rect=canvas.getBoundingClientRect(),ratio=window.devicePixelRatio||1,w=rect.width||300,h=rect.height||180;canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);const ctx=canvas.getContext("2d");ctx.scale(ratio,ratio);canvas._size={w,h};return ctx;}
+function axes(ctx,w,h,p){ctx.strokeStyle="#e5e3d9";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p.l,p.t);ctx.lineTo(p.l,h-p.b);ctx.lineTo(w-p.r,h-p.b);ctx.stroke();for(let i=1;i<=3;i++){const y=p.t+(h-p.t-p.b)*i/4;ctx.strokeStyle="#efeee8";ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(w-p.r,y);ctx.stroke();}}
+function plotLine(ctx,points,get,p,cw,ch,xMin,xMax,yMax,color,right=false){ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();let started=false;for(const point of points){const value=get(point);if(value==null)continue;const x=p.l+(point.elapsed_sec-xMin)/(xMax-xMin||1)*cw,y=p.t+ch-value/yMax*ch;if(!started){ctx.moveTo(x,y);started=true;}else ctx.lineTo(x,y);}ctx.stroke();}
+function drawMessage(ctx,w,h,text){ctx.fillStyle="#7a847c";ctx.font="13px Segoe UI";ctx.textAlign="center";ctx.fillText(text,w/2,h/2);ctx.textAlign="left";}
+function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function csvEscape(v){const s=String(v??"");return /[",\r\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s;}
+function maxOf(values){let max=0;for(const value of values)if(Number.isFinite(value)&&value>max)max=value;return max;}
+function rowsCSV(rows,columns){return [columns.map(csvEscape).join(","),...rows.map(r=>columns.map(c=>csvEscape(r[c])).join(","))].join("\r\n");}
+function htmlReport(run){const metrics=run.stats.map(r=>`<tr>${["Transaction","Min","Avg","P90","P95","P99","Max","Count","Pass/Fail"].map(c=>`<td>${esc(r[c])}</td>`).join("")}</tr>`).join("");return `<!doctype html><meta charset="utf-8"><title>${esc(run.name)} · LoadRunner summary</title><style>body{font:14px Arial;margin:35px;color:#24352e}table{border-collapse:collapse;width:100%}td,th{padding:8px;border-bottom:1px solid #ddd;text-align:left}th{background:#eee}</style><h1>${esc(run.name)}</h1><p>Transactions ${run.total} · Errors ${run.failures} · SLA misses ${run.slaMisses}</p><table><thead><tr>${["Transaction","Min","Avg","P90","P95","P99","Max","Count","Pass/Fail"].map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${metrics}</tbody></table>`;}
+function workbookXML(run){
+  const x=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const sheet=(name,rows,columns)=>`<Worksheet ss:Name="${x(name)}"><Table>${[columns,...rows.map(r=>columns.map(c=>r[c]??""))].map(row=>`<Row>${row.map(v=>`<Cell><Data ss:Type="${typeof v==="number"&&Number.isFinite(v)?"Number":"String"}">${x(v)}</Data></Cell>`).join("")}</Row>`).join("")}</Table></Worksheet>`;
+  const txCols=Object.keys(run.stats[0]||{Transaction:""}),timeCols=["elapsed_sec","response_time","users","tps","throughput"],errorRows=[...run.errors.entries()].map(([key,Count])=>{const [Transaction,Error]=key.split("\u0000");return{Transaction,Error,Count};});
+  return `<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">${sheet("Transactions",run.stats,txCols)}${sheet("Timeline",run.timeline,timeCols)}${sheet("Errors",errorRows,["Transaction","Error","Count"])}${sheet("Quality",run.quality.map(Warning=>({Warning})),["Warning"])}</Workbook>`;
+}
+function bind(){
+  $("files").addEventListener("change",async e=>{state.files=[];$("fileMaps").innerHTML="";$("status").textContent="Reading CSV headers…";try{const files=[...e.target.files];for(const file of files)state.files.push(await inspectFile(file));renderMappings();$("status").textContent=`${files.length} file(s) ready · ${fmt(files.reduce((s,f)=>s+f.file.size,0)/1048576,1)} MB`; }catch(error){$("status").textContent=`Could not read CSV headers: ${error.message}`;}});
+  $("fileMaps").addEventListener("change",syncMappings);$("analyze").addEventListener("click",analyze);
+  $("activeRun").addEventListener("change",()=>{state.active=Number($("activeRun").value);renderDashboard();});
+  document.querySelector(".nav").addEventListener("click",e=>{const btn=e.target.closest("[data-view]");if(!btn)return;document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x===btn));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===`view-${btn.dataset.view}`));if(btn.dataset.view==="load")renderLoad();if(btn.dataset.view==="transactions")renderDistribution();});
+  $("txFilter").addEventListener("input",renderTransactionTable);$("slaFilter").addEventListener("change",renderTransactionTable);$("distribution").addEventListener("change",renderDistribution);$("loadMetric").addEventListener("change",renderLoad);
+  $("txTable").addEventListener("click",e=>{const th=e.target.closest("[data-sort]");if(!th)return;const key=th.dataset.sort;state.sort={key,dir:state.sort.key===key?-state.sort.dir:-1};renderTransactionTable();});
+  ["baseline","current","tolerance"].forEach(id=>$(id).addEventListener("change",renderCompare));
+  $("csvExport").addEventListener("click",()=>{const r=activeRun();if(r)download(`${r.name}_transactions.csv`,rowsCSV(r.stats,Object.keys(r.stats[0]||{Transaction:""})),"text/csv");});
+  $("timelineExport").addEventListener("click",()=>{const r=activeRun();if(r)download(`${r.name}_timeline.csv`,rowsCSV(r.timeline,["elapsed_sec","response_time","users","tps","throughput"]),"text/csv");});
+  $("htmlExport").addEventListener("click",()=>{const r=activeRun();if(r)download(`${r.name}_summary.html`,htmlReport(r),"text/html");});
+  $("excelExport").addEventListener("click",()=>{const r=activeRun();if(r)download(`${r.name}_summary.xls`,workbookXML(r),"application/vnd.ms-excel");});
+  $("print").addEventListener("click",()=>window.print());window.addEventListener("resize",()=>{if(activeRun()){renderBusinessCharts(activeRun());renderDistribution();renderLoad();}});
+}
+bind();
+</script>
+</body>
+</html>
